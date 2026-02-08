@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Карта OpenStreetMap</title>
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+  // 1. Создаём карту
+  const map = L.map('map').setView([55.75, 37.61], 10);
+
+  // 2. Подключаем OpenStreetMap
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  // 3. Ссылка на Google Таблицу (CSV)
+  const csvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSZQVIragS3Wv17qTwjO4hOBFAiqC6WBV5vSsUHQ4ngYlz88op2o4ATHF0wSl3NMaTeyIrSN4nwXD7Z/pub?gid=0&single=true&output=csv';
+
+  // 4. Загружаем данные
+  fetch(csvUrl)
+    .then(res => res.text())
+    .then(text => {
+      const rows = text.split('\n').slice(1);
+
+      rows.forEach(row => {
+        if (!row.trim()) return;
+
+        const cols = row.split(',');
+        const name = cols[0];
+        const address = cols[1];
+        const lat = parseFloat(cols[2]);
+        const lon = parseFloat(cols[3]);
+
+        if (!lat || !lon) return;
+
+        // 5. Добавляем маркер
+        L.marker([lat, lon])
+          .addTo(map)
+          .bindPopup(`<b>${name}</b><br>${address}`);
+      });
+    });
+</script>
+
+</body>
+</html>
